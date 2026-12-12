@@ -2097,24 +2097,6 @@ isc_nm_checkaddr(const isc_sockaddr_t *addr, isc_socktype_t type) {
 	return ISC_R_SUCCESS;
 }
 
-#if defined(TCP_CONNECTIONTIMEOUT)
-#define TIMEOUT_TYPE	int
-#define TIMEOUT_DIV	1000
-#define TIMEOUT_OPTNAME TCP_CONNECTIONTIMEOUT
-#elif defined(TCP_RXT_CONNDROPTIME)
-#define TIMEOUT_TYPE	int
-#define TIMEOUT_DIV	1000
-#define TIMEOUT_OPTNAME TCP_RXT_CONNDROPTIME
-#elif defined(TCP_USER_TIMEOUT)
-#define TIMEOUT_TYPE	unsigned int
-#define TIMEOUT_DIV	1
-#define TIMEOUT_OPTNAME TCP_USER_TIMEOUT
-#elif defined(TCP_KEEPINIT)
-#define TIMEOUT_TYPE	int
-#define TIMEOUT_DIV	1000
-#define TIMEOUT_OPTNAME TCP_KEEPINIT
-#endif
-
 void
 isc__nm_set_network_buffers(isc_nm_t *nm, uv_handle_t *handle) {
 	int32_t recv_buffer_size = 0;

@@ -288,6 +288,24 @@ isc__nm_socket_v6only(uv_os_sock_t fd, sa_family_t sa_family) {
 	return ISC_R_NOTIMPLEMENTED;
 }
 
+#if defined(TCP_CONNECTIONTIMEOUT)
+#define TIMEOUT_TYPE	int
+#define TIMEOUT_DIV	1000
+#define TIMEOUT_OPTNAME TCP_CONNECTIONTIMEOUT
+#elif defined(TCP_RXT_CONNDROPTIME)
+#define TIMEOUT_TYPE	int
+#define TIMEOUT_DIV	1000
+#define TIMEOUT_OPTNAME TCP_RXT_CONNDROPTIME
+#elif defined(TCP_USER_TIMEOUT)
+#define TIMEOUT_TYPE	unsigned int
+#define TIMEOUT_DIV	1
+#define TIMEOUT_OPTNAME TCP_USER_TIMEOUT
+#elif defined(TCP_KEEPINIT)
+#define TIMEOUT_TYPE	int
+#define TIMEOUT_DIV	1000
+#define TIMEOUT_OPTNAME TCP_KEEPINIT
+#endif
+
 isc_result_t
 isc__nm_socket_connectiontimeout(uv_os_sock_t fd, int timeout_ms) {
 #if defined(TIMEOUT_OPTNAME)
@@ -297,8 +315,10 @@ isc__nm_socket_connectiontimeout(uv_os_sock_t fd, int timeout_ms) {
 		timeout = 1;
 	}
 
+	/* WSL 1 can expose the option in headers but reject it at runtime. */
 	if (setsockopt(fd, IPPROTO_TCP, TIMEOUT_OPTNAME, &timeout,
-		       sizeof(timeout)) == -1)
+		       sizeof(timeout)) == -1 &&
+	    errno != ENOPROTOOPT)
 	{
 		return ISC_R_FAILURE;
 	}
