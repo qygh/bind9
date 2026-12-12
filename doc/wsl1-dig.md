@@ -12,6 +12,50 @@ on ISC's `v9.20.31` tag. The compatibility change is commit
 The build and system installation were verified on x86-64 Ubuntu 22.04 on
 WSL 1. Use this branch when continuing work on the patch.
 
+## Install from the GitHub release
+
+The prebuilt archive targets x86-64 (`amd64`) Ubuntu 22.04 on WSL 1. Run
+`dpkg --print-architecture` in Ubuntu to check the architecture. Download
+the binary archive and `SHA256SUMS` from the
+[v9.20.31-wsl1.1 release](https://github.com/qygh/bind9/releases/tag/v9.20.31-wsl1.1).
+From an empty directory in Ubuntu, you can download, verify, and run it with
+these commands.
+
+```sh
+release=v9.20.31-wsl1.1
+archive=dig-wsl1-9.20.31-wsl1.1-ubuntu22.04-amd64.tar.xz
+downloads="https://github.com/qygh/bind9/releases/download/$release"
+curl -fLO "$downloads/$archive" &&
+    curl -fLO "$downloads/SHA256SUMS" &&
+    sha256sum --check --ignore-missing SHA256SUMS &&
+    tar -xJf "$archive" &&
+    ./dig-wsl1/dig +tcp g.co
+```
+
+Keep `dig` beside the included `lib/` directory. The archive uses Ubuntu's
+`libc6`, `libuv1`, `libssl3`, `libnghttp2-14`, `libidn2-0`, and `libunistring2`
+runtime packages. Install any missing runtime packages with `apt`.
+
+For a per-user install, copy the extracted directory to a versioned location
+and create a command named `dig-wsl1`. The following commands are for a first
+install at those paths.
+
+```sh
+install_dir="$HOME/.local/lib/dig-wsl1/v9.20.31-wsl1.1"
+mkdir -p "$HOME/.local/lib/dig-wsl1" "$HOME/.local/bin" &&
+    mkdir "$install_dir" &&
+    cp -a dig-wsl1/. "$install_dir/" &&
+    ln -s "$install_dir/dig" "$HOME/.local/bin/dig-wsl1" &&
+    "$HOME/.local/bin/dig-wsl1" +tcp g.co
+```
+
+If you want the replacement at `/usr/bin/dig`, use the extracted `dig-wsl1/`
+as the staged directory in [Replace and restore Ubuntu's dig](#replace-and-restore-ubuntus-dig).
+The archive also includes the loopback check. With `python3` installed, run
+`python3 dig-wsl1/tests/check-wsl1-dig.py ./dig-wsl1/dig` after extraction.
+
+## Check out the fork
+
 ```sh
 git clone --branch wsl1-dig https://github.com/qygh/bind9.git
 cd bind9

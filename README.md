@@ -13,8 +13,9 @@ information regarding copyright ownership.
 # BIND 9
 
 The `wsl1-dig` branch of this fork carries a DNS-over-TCP compatibility patch.
-See the [WSL 1 dig maintenance guide](doc/wsl1-dig.md) for the behavior,
-build, verification, and rollback instructions.
+Get the [prebuilt release](https://github.com/qygh/bind9/releases/latest) for
+Ubuntu 22.04 on WSL 1. The [maintenance guide](doc/wsl1-dig.md) covers
+installation, verification, source builds, and rollback.
 
 ### Contents
 
