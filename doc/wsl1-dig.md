@@ -68,8 +68,13 @@ WSL 1 can reject `TCP_USER_TIMEOUT` with `ENOPROTOOPT` even when the option is
 declared in the Linux headers. The abort occurs before `connect()`, so changing
 resolvers cannot address this failure. [Microsoft WSL issue #3873](https://github.com/microsoft/WSL/issues/3873)
 
-- The socket helper in [`lib/isc/netmgr/socket.c`](../lib/isc/netmgr/socket.c)
-  selects the platform timeout option in the same source file that applies it.
+In the affected Ubuntu BIND 9.18 build, the timeout call was active. In
+upstream BIND 9.20.31, the helper had moved to `socket.c` while the timeout
+macros remained in `netmgr.c`. The files compile separately, so the helper
+compiled without the `setsockopt()` call. This fork moves those definitions
+beside the [socket helper](../lib/isc/netmgr/socket.c) to restore the timeout
+on platforms that support it.
+
 - When the kernel accepts the option, BIND keeps the configured 120-second
   socket timeout. When the option is unavailable at runtime (`ENOPROTOOPT`),
   the socket setup proceeds with the kernel default and BIND's existing libuv
@@ -123,8 +128,9 @@ strace -f -e trace=setsockopt,connect bin/dig/dig -r +tcp g.co
 
 Check that `connect()` follows `TCP_USER_TIMEOUT` returning `ENOPROTOOPT`.
 Keep the trace local. Repeat the regression check against `/usr/bin/dig`
-after a system installation. When updating the upstream base, retest on
-WSL 1 and native Linux to cover both unsupported and supported socket options.
+after a system installation. The release passed these checks on WSL 1. The
+path where native Linux accepts the restored socket option remains untested.
+When updating the upstream base, check both paths.
 
 ## Stage a standalone executable
 
