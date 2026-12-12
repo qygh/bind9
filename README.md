@@ -12,6 +12,10 @@ information regarding copyright ownership.
 -->
 # BIND 9
 
+The `wsl1-dig` branch of this fork carries a DNS-over-TCP compatibility patch.
+See the [WSL 1 dig maintenance guide](doc/wsl1-dig.md) for the behavior,
+build, verification, and rollback instructions.
+
 ### Contents
 
 1. [Introduction](#intro)
